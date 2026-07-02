@@ -202,7 +202,7 @@ ROWS = {
             },
         ]
     ],
-    "study_id": [{"accession_id": "S-BIAD1234", "doi": "10.6019/S-BIAD1234"}],
+    "study": [{"accession_id": "S-BIAD1234", "doi": "10.6019/S-BIAD1234"}],
     "data_asset_id": ["S-BIAD1234-1"],
     "phenotype": [
         [
@@ -230,6 +230,9 @@ ROWS = {
                 "url": "https://github.com/Blosc/c-blosc2",
                 "rrid": None,
                 "version": "2.13.0",
+                "additional_metadata": json.dumps(
+                    {"codec": "zstd", "clevel": 5, "shuffle": "bitshuffle"}
+                ),
             }
         ]
     ],

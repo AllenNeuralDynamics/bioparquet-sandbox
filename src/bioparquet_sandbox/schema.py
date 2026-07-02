@@ -4,7 +4,7 @@ The schema is derived 1:1 from ``resources/foundingGIDE_metadata_fields.md``.
 Each row of
 that table is a metadata *component*; here each component becomes one top-level
 column of a single wide table whose grain is **one row per data asset**
-(a study is composed of many data assets; ``study_id`` repeats across them).
+(a study is composed of many data assets; ``study`` repeats across them).
 
 Design notes
 ------------
@@ -254,7 +254,7 @@ axis = pa.struct(
     ]
 )
 
-study_id = pa.struct(
+study = pa.struct(
     [
         pa.field("accession_id", pa.string()),
         pa.field("doi", pa.string()),
@@ -273,6 +273,9 @@ processing = pa.struct(
             "rrid", pa.string()
         ),  # Research Resource Identifier (e.g. SCR_)
         pa.field("version", pa.string()),
+        # Free-form extra fields (e.g. parameters, container image, commit)
+        # as a JSON document.
+        pa.field("additional_metadata", pa.json_()),
     ]
 )
 
@@ -392,9 +395,9 @@ BIOPARQUET_SCHEMA = pa.schema(
             query="Dimension specification, Pixel/voxel size, Time interval",
         ),
         col(
-            "study_id",
-            study_id,
-            description="Unique ID for the study",
+            "study",
+            study,
+            description="The study this data asset belongs to",
             fmt="Accession ID, DOI",
             query="Accession ID, DOI",
         ),
