@@ -32,7 +32,7 @@ jobs:
     - name: Regenerate schema visualization
       run: uv run python -m bioparquet_sandbox.visualize
     - name: Commit changes
-      uses: EndBug/add-and-commit@v9
+      uses: EndBug/add-and-commit@v10
       with:
         default_author: github_actions
         message: "docs: update schema visualization [skip actions]"
