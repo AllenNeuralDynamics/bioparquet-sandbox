@@ -11,48 +11,32 @@ A PyArrow Parquet implementation of the **foundingGIDE** (Global Image Data
 Exchange) bioimaging metadata standard. The schema is derived from
 [`foundingGIDE_metadata_fields.md`](resources/foundingGIDE_metadata_fields.md).
 
-## Installation
-To use the software, in the root directory, run
-```bash
-pip install -e .
-```
-
-To develop the code, run
-```bash
-pip install -e . --group dev
-```
-Note: --group flag is available only in pip versions >=25.1
-
-Alternatively, if using [uv](https://docs.astral.sh/uv/), run
-```bash
-uv sync
-```
-
 ## Model
 
 One row = one data asset (a study is composed of many data assets, so `study`
-repeats across them). The metadata *components* become 18 top-level columns:
+repeats across them). The 18 metadata *components* become the table's top-level
+columns; a few conventions run across them:
 
-- **Controlled-vocabulary** fields use a reusable `ontology_term` struct
-  (`ontology_source`, `term_id`, `term_label`) so the source ontology
-  (FBbi, NCBI Taxonomy, ChEBI, MONDO, UBERON, …) is preserved.
-- **Repeatable** components (authors, organisms, acquisition methods, …)
-  are `list<…>`.
-- **Channels** are a single `channels` list of a `channel` struct, pairing the
-  `probe` (the label/reagent applied or expressed) with the `target` (the
-  biological molecule or structure detected) — each an `ontology_term`. The
-  `probe` also carries an `rrid`, so an antibody-based probe records its
-  Research Resource Identifier.
-- **Axes** are a single `axes` list of an `axis` struct, carrying each axis's
-  identity/extent (`name`, `type`, `size`) together with its physical `spacing`
-  and `unit`.
-- **Instrument** is a `struct<name, description, additional_metadata>`, where
-  `additional_metadata` is a JSON document (Arrow's canonical `arrow.json`
-  extension type) for free-form, instrument-specific fields (PIDInst, objective,
-  lasers, …). Requires pyarrow ≥ 19.
-- `release_date` is a timezone-aware `timestamp` (ISO 8601 with time/zone).
-- Each field carries the original Description / Format / Access Query from the
-  metadata spec as Arrow field metadata, so the Parquet file is self-documenting.
+- **Controlled vocabulary** → a reusable `ontology_term` struct
+  (`ontology_source`, `term_id`, `term_label`), so the source ontology
+  (FBbi, NCBI Taxonomy, ChEBI, MONDO, UBERON, …) is never lost.
+- **Repeatable** components → `list<…>` (authors, organisms, channels, axes,
+  processing, …).
+- **Nested entities** → structs that keep related fields together: a `channel`
+  pairs a `probe` with its `target`; an `axis` bundles its identity with its
+  physical spacing; `specimen`, `organism`, `instrument`, and `processing` each
+  gather their descriptive fields.
+- **Free-form extras** → an `additional_metadata` JSON field (Arrow's
+  `arrow.json`; requires pyarrow ≥ 19) on `specimen`, `organism`, `instrument`,
+  and `processing`.
+- **Dates** → `release_date` is a timezone-aware `timestamp` (ISO 8601).
+- **Self-documenting** → every field carries its original Description / Format /
+  Access Query as Arrow field metadata.
+
+For the complete, always-current listing of every column, nested subfield, and
+description, see
+[`resources/bioparquet_schema.md`](resources/bioparquet_schema.md) — generated
+from the schema by `bioparquet_sandbox.visualize`.
 
 ## Deviations from the spec
 
@@ -109,6 +93,23 @@ commit), while
 `derived_data` (`name`, `doi`, `data_asset_id`) points to separate data assets
 derived **from** this one. A derived asset describes its own `processing` in its
 own row, so the producing step lives with the asset it produced — not here.
+
+## Installation
+To use the software, in the root directory, run
+```bash
+pip install -e .
+```
+
+To develop the code, run
+```bash
+pip install -e . --group dev
+```
+Note: --group flag is available only in pip versions >=25.1
+
+Alternatively, if using [uv](https://docs.astral.sh/uv/), run
+```bash
+uv sync
+```
 
 ## Usage
 
